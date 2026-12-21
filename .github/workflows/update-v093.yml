@@ -15,6 +15,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          token: ${{ secrets.STARLING_TOKEN }}
 
       - name: Fetch official Starling v0.9.3
         run: |
@@ -28,7 +29,7 @@ jobs:
           echo "Official v0.9.3 commit: $OFFICIAL_COMMIT"
 
           if git ls-remote --exit-code --heads origin Sunrise-v0.9.3; then
-            echo "Sunrise-v0.9.3 already exists. Stopping to protect it."
+            echo "Branch already exists. Stopping."
             exit 1
           fi
 
