@@ -24,11 +24,5 @@ jobs:
 
       - name: Compare source trees
         run: |
-          echo "Enhanced branch:"
-          git rev-parse --short HEAD
-
-          echo "Official release:"
-          cd /tmp/starling-v093
-          git rev-parse --short HEAD
-
-          echo "Official source downloaded successfully."
+          echo "Comparing Enhanced with official v0.9.3..."
+          diff -qr --exclude=.git . /tmp/starling-v093 | head -200 || true
