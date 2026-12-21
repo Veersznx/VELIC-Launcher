@@ -22,23 +22,23 @@ jobs:
           git remote add official https://github.com/starling-client/starling.git
           git fetch official refs/tags/v0.9.3
 
+      - name: Configure temporary Git identity
+        run: |
+          git config user.name "GitHub Actions"
+          git config user.email "actions@github.com"
+
       - name: Test merge without committing
         run: |
           OFFICIAL_COMMIT=$(git rev-parse 'FETCH_HEAD^{commit}')
 
           echo "=== Testing merge ==="
-          echo "Official commit: $OFFICIAL_COMMIT"
 
           if git merge --no-commit --no-ff "$OFFICIAL_COMMIT"; then
             echo "=== MERGE TEST PASSED ==="
-            echo "No merge conflicts detected."
-
-            echo "=== CHANGE SUMMARY ==="
             git diff --cached --stat
           else
             echo "=== MERGE CONFLICTS FOUND ==="
             git diff --name-only --diff-filter=U
-
             git merge --abort
             exit 1
           fi
