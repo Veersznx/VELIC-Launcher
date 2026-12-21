@@ -1,4 +1,4 @@
-name: Check Starling v0.9.3 integration
+name: Test Sunrise v0.9.3 Merge
 
 on:
   workflow_dispatch:
@@ -7,7 +7,7 @@ permissions:
   contents: read
 
 jobs:
-  inspect-history:
+  test-merge:
     runs-on: ubuntu-latest
 
     steps:
@@ -17,21 +17,28 @@ jobs:
           ref: Enhanced-v0.9.3
           fetch-depth: 0
 
-      - name: Fetch official Starling
+      - name: Fetch official v0.9.3
         run: |
           git remote add official https://github.com/starling-client/starling.git
           git fetch official refs/tags/v0.9.3
 
-      - name: Inspect Git history
+      - name: Test merge without committing
         run: |
-          echo "=== Enhanced HEAD ==="
-          git log -1 --oneline HEAD
+          OFFICIAL_COMMIT=$(git rev-parse 'FETCH_HEAD^{commit}')
 
-          echo "=== Official v0.9.3 ==="
-          git log -1 --oneline FETCH_HEAD
+          echo "=== Testing merge ==="
+          echo "Official commit: $OFFICIAL_COMMIT"
 
-          echo "=== Common ancestor ==="
-          git merge-base HEAD FETCH_HEAD || echo "NO COMMON ANCESTOR"
+          if git merge --no-commit --no-ff "$OFFICIAL_COMMIT"; then
+            echo "=== MERGE TEST PASSED ==="
+            echo "No merge conflicts detected."
 
-          echo "=== Difference summary ==="
-          git diff --stat HEAD FETCH_HEAD
+            echo "=== CHANGE SUMMARY ==="
+            git diff --cached --stat
+          else
+            echo "=== MERGE CONFLICTS FOUND ==="
+            git diff --name-only --diff-filter=U
+
+            git merge --abort
+            exit 1
+          fi
