@@ -1,44 +1,46 @@
-name: Test Sunrise v0.9.3 Merge
+name: Create clean Sunrise v0.9.3 branch
 
 on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  test-merge:
+  create-branch:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Enhanced
+      - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          ref: Enhanced-v0.9.3
           fetch-depth: 0
 
-      - name: Fetch official v0.9.3
+      - name: Fetch official Starling v0.9.3
         run: |
           git remote add official https://github.com/starling-client/starling.git
           git fetch official refs/tags/v0.9.3
 
-      - name: Configure temporary Git identity
-        run: |
-          git config user.name "GitHub Actions"
-          git config user.email "actions@github.com"
-
-      - name: Test merge without committing
+      - name: Create Sunrise branch safely
         run: |
           OFFICIAL_COMMIT=$(git rev-parse 'FETCH_HEAD^{commit}')
 
-          echo "=== Testing merge ==="
+          echo "Official v0.9.3 commit: $OFFICIAL_COMMIT"
 
-          if git merge --no-commit --no-ff "$OFFICIAL_COMMIT"; then
-            echo "=== MERGE TEST PASSED ==="
-            git diff --cached --stat
-          else
-            echo "=== MERGE CONFLICTS FOUND ==="
-            git diff --name-only --diff-filter=U
-            git merge --abort
+          if git ls-remote --exit-code --heads origin Sunrise-v0.9.3; then
+            echo "Sunrise-v0.9.3 already exists. Stopping to protect it."
             exit 1
           fi
+
+          git push origin "$OFFICIAL_COMMIT:refs/heads/Sunrise-v0.9.3"
+
+          echo "Successfully created Sunrise-v0.9.3"
+
+### Step 2
+1. Tap **Commit changes**.
+2. Keep the commit on `Enhanced-v0.9.3`.
+3. Confirm the commit.
+
+**Important:** This only adds the workflow to your existing branch. It won't overwrite your other branches.
+
+Tell me when you've committed it.
