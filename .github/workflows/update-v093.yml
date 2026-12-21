@@ -1,0 +1,38 @@
+name: Create clean Sunrise v0.9.3 branch
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  create-branch:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.STARLING_TOKEN }}
+
+      - name: Fetch official Starling v0.9.3
+        run: |
+          git remote add official https://github.com/starling-client/starling.git
+          git fetch official refs/tags/v0.9.3
+
+      - name: Create Sunrise branch safely
+        run: |
+          OFFICIAL_COMMIT=$(git rev-parse 'FETCH_HEAD^{commit}')
+
+          echo "Official v0.9.3 commit: $OFFICIAL_COMMIT"
+
+          if git ls-remote --exit-code --heads origin Sunrise-v0.9.3; then
+            echo "Branch already exists. Stopping."
+            exit 1
+          fi
+
+          git push origin "$OFFICIAL_COMMIT:refs/heads/Sunrise-v0.9.3"
+
+          echo "Successfully created Sunrise-v0.9.3"
