@@ -1,0 +1,34 @@
+name: Update official Starling v0.9.3
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-source:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Starling Enhanced
+        uses: actions/checkout@v4
+        with:
+          ref: Enhanced-v0.9.3
+
+      - name: Download official v0.9.3
+        run: |
+          git clone --depth 1 --branch v0.9.3 \
+            https://github.com/starling-client/starling.git \
+            /tmp/starling-v093
+
+      - name: Compare source trees
+        run: |
+          echo "Enhanced branch:"
+          git rev-parse --short HEAD
+
+          echo "Official release:"
+          cd /tmp/starling-v093
+          git rev-parse --short HEAD
+
+          echo "Official source downloaded successfully."
