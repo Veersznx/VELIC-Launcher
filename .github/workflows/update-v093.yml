@@ -35,12 +35,3 @@ jobs:
           git push origin "$OFFICIAL_COMMIT:refs/heads/Sunrise-v0.9.3"
 
           echo "Successfully created Sunrise-v0.9.3"
-
-### Step 2
-1. Tap **Commit changes**.
-2. Keep the commit on `Enhanced-v0.9.3`.
-3. Confirm the commit.
-
-**Important:** This only adds the workflow to your existing branch. It won't overwrite your other branches.
-
-Tell me when you've committed it.
