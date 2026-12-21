@@ -1,4 +1,4 @@
-name: Update official Starling v0.9.3
+name: Check Starling v0.9.3 integration
 
 on:
   workflow_dispatch:
@@ -7,22 +7,31 @@ permissions:
   contents: read
 
 jobs:
-  check-source:
+  inspect-history:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Starling Enhanced
+      - name: Checkout Enhanced
         uses: actions/checkout@v4
         with:
           ref: Enhanced-v0.9.3
+          fetch-depth: 0
 
-      - name: Download official v0.9.3
+      - name: Fetch official Starling
         run: |
-          git clone --depth 1 --branch v0.9.3 \
-            https://github.com/starling-client/starling.git \
-            /tmp/starling-v093
+          git remote add official https://github.com/starling-client/starling.git
+          git fetch official refs/tags/v0.9.3
 
-      - name: Compare source trees
+      - name: Inspect Git history
         run: |
-          echo "Comparing Enhanced with official v0.9.3..."
-          diff -qr --exclude=.git . /tmp/starling-v093 | head -200 || true
+          echo "=== Enhanced HEAD ==="
+          git log -1 --oneline HEAD
+
+          echo "=== Official v0.9.3 ==="
+          git log -1 --oneline FETCH_HEAD
+
+          echo "=== Common ancestor ==="
+          git merge-base HEAD FETCH_HEAD || echo "NO COMMON ANCESTOR"
+
+          echo "=== Difference summary ==="
+          git diff --stat HEAD FETCH_HEAD
